@@ -50,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private MessageDatabase db;
     private MediaVaultManager mediaVault;
-    private MediaPlayer startupPlayer;
+    private MediaPlayer startupPlayer = null;
     private AdView adView;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void playStartupSound() {
         try {
-            startupPlayer = MediaPlayer.create(this, R.raw.startup);
+            startupPlayer = null;
             if (startupPlayer != null) {
                 startupPlayer.setOnCompletionListener(mp -> {
                     mp.release();
