@@ -27,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
     private MessageAdapter adapter;
     private String currentFilter = "ALL";
 
-    private TextView tvEngineBadge, tvEngineDesc, tvFeedTitle, tvEmptyState;
+    private TextView tvEngineBadge, tvEngineDesc, tvFeedTitle, tvEmptyState, tvStatTotal, tvCountWA, tvCountIG;
     private Button btnEnableEngine;
     private RecyclerView rvMessages;
 
@@ -36,15 +36,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Start.io Init Placeholder:
-        // StartAppSDK.init(this, "YOUR_STARTIO_APP_ID", true);
-
         db = new MessageDatabase(this);
 
         tvEngineBadge = findViewById(R.id.tvEngineBadge);
         tvEngineDesc = findViewById(R.id.tvEngineDesc);
         tvFeedTitle = findViewById(R.id.tvFeedTitle);
         tvEmptyState = findViewById(R.id.tvEmptyState);
+        tvStatTotal = findViewById(R.id.tvStatTotal);
+        tvCountWA = findViewById(R.id.tvCountWA);
+        tvCountIG = findViewById(R.id.tvCountIG);
         btnEnableEngine = findViewById(R.id.btnEnableEngine);
         rvMessages = findViewById(R.id.rvMessages);
 
@@ -69,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnDirectChat).setOnClickListener(v -> showDirectChatDialog());
 
         findViewById(R.id.btnStatusSaver).setOnClickListener(v -> {
-            Toast.makeText(this, "Status Saver: Open WhatsApp statuses first, then grant Media folder access in v1.1!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Status Saver: Coming in v2.1 update!", Toast.LENGTH_SHORT).show();
         });
 
         findViewById(R.id.btnClearAll).setOnClickListener(v -> {
@@ -94,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
             tvEngineBadge.setText("● ACTIVE");
             tvEngineBadge.setTextColor(ContextCompat.getColor(this, R.color.status_emerald));
             tvEngineBadge.setBackgroundResource(R.drawable.bg_badge_emerald);
-            tvEngineDesc.setText("Ghost Engine is running silently offline. Deleted & unsent messages are safely vaulted.");
+            tvEngineDesc.setText("Monitoring notifications silently offline. Deleted chats and unsent DMs are captured locally in real-time.");
             btnEnableEngine.setText("ENGINE SETTINGS");
         } else {
             tvEngineBadge.setText("● INACTIVE");
@@ -107,6 +107,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void refreshMessages() {
         tvFeedTitle.setText("CAPTURED STREAM (" + currentFilter + ")");
+        int total = db.getCount("ALL");
+        int wa = db.getCount("WHATSAPP");
+        int ig = db.getCount("INSTAGRAM");
+
+        tvStatTotal.setText("⚡ Vaulted: " + total);
+        tvCountWA.setText(wa + " Logs");
+        tvCountIG.setText(ig + " Unsent");
+
         List<MessageItem> list = db.getMessages(currentFilter);
         adapter.updateData(list);
         if (list.isEmpty()) {

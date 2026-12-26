@@ -38,7 +38,6 @@ public class MessageDatabase extends SQLiteOpenHelper {
     public void insertMessage(String appSource, String sender, String message) {
         if (sender == null || message == null || message.trim().isEmpty()) return;
 
-        // Prevent immediate duplicate spam from stacked notifications
         SQLiteDatabase db = this.getWritableDatabase();
         Cursor c = db.rawQuery(
                 "SELECT message FROM " + TABLE_MESSAGES + " WHERE sender=? AND app_source=? ORDER BY id DESC LIMIT 1",
@@ -71,16 +70,24 @@ public class MessageDatabase extends SQLiteOpenHelper {
             c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " WHERE app_source=? ORDER BY id DESC LIMIT 200", new String[]{filterApp});
         }
         while (c.moveToNext()) {
-            list.add(new MessageItem(
-                    c.getLong(0),
-                    c.getString(1),
-                    c.getString(2),
-                    c.getString(3),
-                    c.getLong(4)
-            ));
+            list.add(new MessageItem(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4)));
         }
         c.close();
         return list;
+    }
+
+    public int getCount(String appSource) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c;
+        if (appSource == null || appSource.equals("ALL")) {
+            c = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_MESSAGES, null);
+        } else {
+            c = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_MESSAGES + " WHERE app_source=?", new String[]{appSource});
+        }
+        int count = 0;
+        if (c.moveToFirst()) count = c.getInt(0);
+        c.close();
+        return count;
     }
 
     public void clearAll() {

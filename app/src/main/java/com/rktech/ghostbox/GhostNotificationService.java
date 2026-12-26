@@ -30,8 +30,6 @@ public class GhostNotificationService extends NotificationListenerService {
 
         Notification notification = sbn.getNotification();
         if (notification == null || notification.extras == null) return;
-
-        // Ignore group summary notifications
         if ((notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
 
         Bundle extras = notification.extras;
@@ -43,7 +41,6 @@ public class GhostNotificationService extends NotificationListenerService {
         String sender = titleCs.toString().trim();
         String message = textCs.toString().trim();
 
-        // Filter out system status noise
         String lower = message.toLowerCase();
         if (lower.contains("checking for new messages") ||
             lower.contains("this message was deleted") ||

@@ -2,7 +2,7 @@ package com.rktech.ghostbox;
 
 public class MessageItem {
     public long id;
-    public String appSource; // "WHATSAPP" or "INSTAGRAM"
+    public String appSource;
     public String sender;
     public String message;
     public long timestamp;
