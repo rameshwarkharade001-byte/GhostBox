@@ -6,8 +6,10 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +24,11 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
@@ -29,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private MessageDatabase db;
     private MediaVaultManager mediaVault;
+    private MediaPlayer startupPlayer;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -37,6 +45,8 @@ public class MainActivity extends AppCompatActivity {
 
         db = new MessageDatabase(this);
         mediaVault = new MediaVaultManager(this);
+
+        playStartupSound();
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#05070E"));
@@ -48,9 +58,31 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
 
-        webView.addJavascriptInterface(new GhostBridge(), "GhostBridge");
+        webView.addJavascriptInterface(new RecallBridge(), "RecallBridge");
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
+    }
+
+    private void playStartupSound() {
+        try {
+            startupPlayer = MediaPlayer.create(this, R.raw.startup);
+            if (startupPlayer != null) {
+                startupPlayer.setOnCompletionListener(mp -> {
+                    mp.release();
+                    startupPlayer = null;
+                });
+                startupPlayer.start();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (startupPlayer != null) {
+            try { startupPlayer.release(); } catch (Exception ignored) {}
+            startupPlayer = null;
+        }
     }
 
     @Override
@@ -95,7 +127,16 @@ public class MainActivity extends AppCompatActivity {
         return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
     }
 
-    public class GhostBridge {
+    private boolean isPkgInstalled(String pkg) {
+        try {
+            getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public class RecallBridge {
         @JavascriptInterface
         public boolean isEngineActive() {
             Set<String> enabled = NotificationManagerCompat.getEnabledListenerPackages(MainActivity.this);
@@ -105,6 +146,58 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public boolean hasStorageAccess() {
             return hasMediaPermission();
+        }
+
+        @JavascriptInterface
+        public boolean isSetupComplete() {
+            SharedPreferences prefs = getSharedPreferences("recallx_prefs", MODE_PRIVATE);
+            return prefs.getBoolean("setup_done", false) && isEngineActive();
+        }
+
+        @JavascriptInterface
+        public void markSetupComplete() {
+            SharedPreferences prefs = getSharedPreferences("recallx_prefs", MODE_PRIVATE);
+            prefs.edit().putBoolean("setup_done", true).apply();
+        }
+
+        @JavascriptInterface
+        public String getAvailableAppsJson() {
+            String[][] known = new String[][]{
+                    {"com.whatsapp", "WhatsApp", "WA"},
+                    {"com.whatsapp.w4b", "WhatsApp Business", "WB"},
+                    {"com.instagram.android", "Instagram", "IG"},
+                    {"org.telegram.messenger", "Telegram", "TG"},
+                    {"com.discord", "Discord", "DC"},
+                    {"com.facebook.orca", "Messenger", "MS"},
+                    {"com.snapchat.android", "Snapchat", "SC"},
+                    {"com.google.android.apps.messaging", "Messages (SMS)", "SM"}
+            };
+            SharedPreferences prefs = getSharedPreferences("recallx_prefs", MODE_PRIVATE);
+            String saved = prefs.getString("monitored_pkgs", "com.whatsapp,com.whatsapp.w4b,com.instagram.android,org.telegram.messenger");
+            Set<String> selected = new HashSet<>(Arrays.asList(saved.split(",")));
+
+            JSONArray arr = new JSONArray();
+            for (String[] item : known) {
+                boolean installed = isPkgInstalled(item[0]);
+                if (installed || item[0].equals("com.whatsapp") || item[0].equals("com.instagram.android")) {
+                    try {
+                        JSONObject o = new JSONObject();
+                        o.put("pkg", item[0]);
+                        o.put("name", item[1]);
+                        o.put("tag", item[2]);
+                        o.put("installed", installed);
+                        o.put("selected", selected.contains(item[0]));
+                        arr.put(o);
+                    } catch (Exception ignored) {}
+                }
+            }
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public void saveMonitoredApps(String csvPkgs) {
+            SharedPreferences prefs = getSharedPreferences("recallx_prefs", MODE_PRIVATE);
+            prefs.edit().putString("monitored_pkgs", csvPkgs).apply();
         }
 
         @JavascriptInterface
@@ -145,16 +238,10 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
-        public void clearVault() {
-            db.clearAll();
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Vault Cleared", Toast.LENGTH_SHORT).show());
-        }
-
-        @JavascriptInterface
         public void copyText(String text) {
             runOnUiThread(() -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(ClipData.newPlainText("GhostBox", text));
+                cm.setPrimaryClip(ClipData.newPlainText("RecallX", text));
                 Toast.makeText(MainActivity.this, "Message Copied", Toast.LENGTH_SHORT).show();
             });
         }

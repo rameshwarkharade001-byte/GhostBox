@@ -11,8 +11,8 @@ import org.json.JSONObject;
 
 public class MessageDatabase extends SQLiteOpenHelper {
 
-    private static final String DB_NAME = "ghostbox_vault.db";
-    private static final int DB_VERSION = 1;
+    private static final String DB_NAME = "recallx_vault.db";
+    private static final int DB_VERSION = 2;
     private static final String TABLE_MESSAGES = "messages";
 
     public MessageDatabase(Context context) {
@@ -26,6 +26,7 @@ public class MessageDatabase extends SQLiteOpenHelper {
                 "app_source TEXT, " +
                 "sender TEXT, " +
                 "message TEXT, " +
+                "preview_path TEXT, " +
                 "timestamp INTEGER)");
     }
 
@@ -35,7 +36,7 @@ public class MessageDatabase extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public void insertMessage(String appSource, String sender, String message) {
+    public void insertMessage(String appSource, String sender, String message, String previewPath) {
         if (sender == null || message == null || message.trim().isEmpty()) return;
 
         SQLiteDatabase db = this.getWritableDatabase();
@@ -55,6 +56,7 @@ public class MessageDatabase extends SQLiteOpenHelper {
         cv.put("app_source", appSource);
         cv.put("sender", sender);
         cv.put("message", message);
+        cv.put("preview_path", previewPath == null ? "" : previewPath);
         cv.put("timestamp", System.currentTimeMillis());
         db.insert(TABLE_MESSAGES, null, cv);
     }
@@ -62,7 +64,7 @@ public class MessageDatabase extends SQLiteOpenHelper {
     public String getMessagesJson() {
         JSONArray arr = new JSONArray();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " ORDER BY id DESC LIMIT 500", null);
+        Cursor c = db.rawQuery("SELECT id, app_source, sender, message, preview_path, timestamp FROM " + TABLE_MESSAGES + " ORDER BY id DESC LIMIT 500", null);
         while (c.moveToNext()) {
             try {
                 JSONObject obj = new JSONObject();
@@ -70,7 +72,8 @@ public class MessageDatabase extends SQLiteOpenHelper {
                 obj.put("app", c.getString(1));
                 obj.put("sender", c.getString(2));
                 obj.put("message", c.getString(3));
-                obj.put("ts", c.getLong(4));
+                obj.put("preview", c.getString(4));
+                obj.put("ts", c.getLong(5));
                 arr.put(obj);
             } catch (Exception ignored) {}
         }

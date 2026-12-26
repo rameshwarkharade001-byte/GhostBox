@@ -24,7 +24,7 @@ public class MediaVaultManager {
 
     public MediaVaultManager(Context context) {
         this.ctx = context;
-        this.vaultDir = new File(context.getFilesDir(), "ghost_media_vault");
+        this.vaultDir = new File(context.getFilesDir(), "recallx_media_vault");
         if (!vaultDir.exists()) vaultDir.mkdirs();
     }
 
@@ -117,9 +117,9 @@ public class MediaVaultManager {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues cv = new ContentValues();
-                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, "GhostBox_" + src.getName());
+                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, "RecallX_" + src.getName());
                 cv.put(MediaStore.MediaColumns.MIME_TYPE, video ? "video/mp4" : "image/jpeg");
-                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, video ? Environment.DIRECTORY_MOVIES + "/GhostBox" : Environment.DIRECTORY_PICTURES + "/GhostBox");
+                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, video ? Environment.DIRECTORY_MOVIES + "/RecallX" : Environment.DIRECTORY_PICTURES + "/RecallX");
                 Uri uri = ctx.getContentResolver().insert(
                         video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                         cv
@@ -132,9 +132,9 @@ public class MediaVaultManager {
                 }
                 return true;
             } else {
-                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GhostBox");
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "RecallX");
                 if (!dir.exists()) dir.mkdirs();
-                return copyFile(src, new File(dir, "GhostBox_" + src.getName()));
+                return copyFile(src, new File(dir, "RecallX_" + src.getName()));
             }
         } catch (Exception e) {
             return false;
