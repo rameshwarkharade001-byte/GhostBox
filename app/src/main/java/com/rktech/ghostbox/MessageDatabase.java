@@ -62,7 +62,7 @@ public class MessageDatabase extends SQLiteOpenHelper {
     public String getMessagesJson() {
         JSONArray arr = new JSONArray();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " ORDER BY id DESC LIMIT 200", null);
+        Cursor c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " ORDER BY id DESC LIMIT 500", null);
         while (c.moveToNext()) {
             try {
                 JSONObject obj = new JSONObject();
@@ -76,6 +76,11 @@ public class MessageDatabase extends SQLiteOpenHelper {
         }
         c.close();
         return arr.toString();
+    }
+
+    public void deleteChatSession(String appSource, String sender) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_MESSAGES, "app_source=? AND sender=?", new String[]{appSource, sender});
     }
 
     public void clearAll() {
