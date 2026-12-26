@@ -8,15 +8,23 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Base64;
+import android.view.Gravity;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,9 +32,15 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.MobileAds;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -37,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
     private MessageDatabase db;
     private MediaVaultManager mediaVault;
     private MediaPlayer startupPlayer;
+    private AdView adView;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -48,8 +63,16 @@ public class MainActivity extends AppCompatActivity {
 
         playStartupSound();
 
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#05070E"));
+
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#05070E"));
+        LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f
+        );
+        webView.setLayoutParams(webParams);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -60,7 +83,25 @@ public class MainActivity extends AppCompatActivity {
 
         webView.addJavascriptInterface(new RecallBridge(), "RecallBridge");
         webView.loadUrl("file:///android_asset/index.html");
-        setContentView(webView);
+        root.addView(webView);
+
+        // Clean AdMob Banner at bottom (User's AdMob Unit ID)
+        try {
+            MobileAds.initialize(this, status -> {});
+            adView = new AdView(this);
+            adView.setAdSize(AdSize.BANNER);
+            adView.setAdUnitId("ca-app-pub-7464989654375262/2453131848");
+            LinearLayout.LayoutParams adParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            adParams.gravity = Gravity.CENTER_HORIZONTAL;
+            adView.setLayoutParams(adParams);
+            root.addView(adView);
+            adView.loadAd(new AdRequest.Builder().build());
+        } catch (Exception ignored) {}
+
+        setContentView(root);
     }
 
     private void playStartupSound() {
@@ -79,6 +120,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (adView != null) {
+            try { adView.destroy(); } catch (Exception ignored) {}
+        }
         if (startupPlayer != null) {
             try { startupPlayer.release(); } catch (Exception ignored) {}
             startupPlayer = null;
@@ -88,9 +132,20 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (adView != null) {
+            try { adView.resume(); } catch (Exception ignored) {}
+        }
         if (webView != null) {
             webView.post(() -> webView.evaluateJavascript("if(window.refreshAll) window.refreshAll();", null));
         }
+    }
+
+    @Override
+    protected void onPause() {
+        if (adView != null) {
+            try { adView.pause(); } catch (Exception ignored) {}
+        }
+        super.onPause();
     }
 
     @Override
@@ -136,6 +191,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String getAppIconBase64(String pkg) {
+        try {
+            Drawable d = getPackageManager().getApplicationIcon(pkg);
+            Bitmap bmp;
+            if (d instanceof BitmapDrawable) {
+                bmp = Bitmap.createScaledBitmap(((BitmapDrawable) d).getBitmap(), 96, 96, true);
+            } else {
+                bmp = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bmp);
+                d.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+                d.draw(canvas);
+            }
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.PNG, 90, baos);
+            return "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     public class RecallBridge {
         @JavascriptInterface
         public boolean isEngineActive() {
@@ -163,14 +238,14 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public String getAvailableAppsJson() {
             String[][] known = new String[][]{
-                    {"com.whatsapp", "WhatsApp", "WA"},
-                    {"com.whatsapp.w4b", "WhatsApp Business", "WB"},
-                    {"com.instagram.android", "Instagram", "IG"},
-                    {"org.telegram.messenger", "Telegram", "TG"},
-                    {"com.discord", "Discord", "DC"},
-                    {"com.facebook.orca", "Messenger", "MS"},
-                    {"com.snapchat.android", "Snapchat", "SC"},
-                    {"com.google.android.apps.messaging", "Messages (SMS)", "SM"}
+                    {"com.whatsapp", "WhatsApp", "WHATSAPP"},
+                    {"com.whatsapp.w4b", "WhatsApp Business", "WHATSAPP"},
+                    {"com.instagram.android", "Instagram", "INSTAGRAM"},
+                    {"org.telegram.messenger", "Telegram", "TELEGRAM"},
+                    {"com.discord", "Discord", "DISCORD"},
+                    {"com.facebook.orca", "Messenger", "MESSENGER"},
+                    {"com.snapchat.android", "Snapchat", "SNAPCHAT"},
+                    {"com.google.android.apps.messaging", "Messages (SMS)", "MESSAGES"}
             };
             SharedPreferences prefs = getSharedPreferences("recallx_prefs", MODE_PRIVATE);
             String saved = prefs.getString("monitored_pkgs", "com.whatsapp,com.whatsapp.w4b,com.instagram.android,org.telegram.messenger");
@@ -184,9 +259,10 @@ public class MainActivity extends AppCompatActivity {
                         JSONObject o = new JSONObject();
                         o.put("pkg", item[0]);
                         o.put("name", item[1]);
-                        o.put("tag", item[2]);
+                        o.put("source", item[2]);
                         o.put("installed", installed);
                         o.put("selected", selected.contains(item[0]));
+                        o.put("icon", installed ? getAppIconBase64(item[0]) : "");
                         arr.put(o);
                     } catch (Exception ignored) {}
                 }

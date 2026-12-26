@@ -7,11 +7,10 @@
 <style>
   :root {
     --bg: #05070E;
-    --glass: rgba(17, 22, 38, 0.65);
+    --glass: rgba(17, 22, 38, 0.68);
     --glass-border: rgba(255, 255, 255, 0.09);
     --cyan: #22D3EE;
     --indigo: #6366F1;
-    --purple: #A855F7;
     --emerald: #10B981;
     --pink: #EC4899;
     --red: #EF4444;
@@ -22,9 +21,9 @@
   body {
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh; padding: 16px 15px 92px; overflow-x: hidden;
+    min-height: 100vh; padding: 14px 14px 86px; overflow-x: hidden;
   }
-  .orb { position: fixed; border-radius: 50%; filter: blur(85px); opacity: 0.34; z-index: -1; pointer-events: none; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(85px); opacity: 0.32; z-index: -1; pointer-events: none; }
   .orb-1 { width: 250px; height: 250px; background: var(--cyan); top: -60px; left: -60px; }
   .orb-2 { width: 270px; height: 270px; background: var(--indigo); bottom: 10%; right: -80px; }
   body::before {
@@ -34,6 +33,7 @@
     background-size: 28px 28px;
   }
 
+  /* SPLASH */
   #splash {
     position: fixed; inset: 0; z-index: 100; background: #03050A;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -56,28 +56,25 @@
   @keyframes popIn { from { opacity: 0; transform: scale(0.65); } to { opacity: 1; transform: scale(1); } }
   @keyframes pulseGlow { from { opacity: 0.45; transform: scale(0.95); } to { opacity: 1; transform: scale(1.1); } }
 
+  /* WIZARD */
   #wizard {
     position: fixed; inset: 0; z-index: 80; background: #05070E;
-    display: none; flex-direction: column; padding: 26px 18px 24px; overflow-y: auto;
+    display: none; flex-direction: column; padding: 24px 16px 24px; overflow-y: auto;
   }
   #wizard.open { display: flex; }
-  .wiz-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .wiz-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .wiz-logo { width: 46px; height: 46px; border-radius: 14px; }
   .wiz-step-tag { font-size: 10px; font-weight: 800; color: var(--cyan); letter-spacing: 1.2px; }
   .wiz-title { font-size: 20px; font-weight: 800; margin-top: 2px; }
-  .wiz-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
+  .wiz-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
   .app-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; flex: 1; }
   .app-item {
     background: var(--glass); border: 1px solid var(--glass-border); border-radius: 15px;
-    padding: 13px 14px; display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
   }
   .app-item.selected { border-color: var(--cyan); background: rgba(34,211,238,0.1); }
   .app-left { display: flex; align-items: center; gap: 12px; }
-  .app-tag {
-    width: 36px; height: 36px; border-radius: 10px; background: rgba(99,102,241,0.22);
-    border: 1px solid rgba(99,102,241,0.5); display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 800; color: #fff;
-  }
+  .real-icon { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
   .check-box {
     width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--muted);
     display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900;
@@ -86,14 +83,13 @@
 
   .perm-card {
     background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px;
-    padding: 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .perm-card.done { border-color: var(--emerald); background: rgba(16,185,129,0.1); }
   .btn-primary {
     width: 100%; border: none; border-radius: 14px; padding: 14px;
     background: linear-gradient(90deg, #4F46E5, #06B6D4);
     color: #fff; font-size: 13.5px; font-weight: 800; letter-spacing: 0.9px;
-    box-shadow: 0 6px 20px rgba(6,182,212,0.3);
   }
   .btn-sm {
     border: none; border-radius: 10px; padding: 9px 14px;
@@ -101,12 +97,13 @@
     color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap;
   }
 
-  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  /* HEADER */
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .hdr-logo { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 0 14px rgba(34,211,238,0.25); }
   .brand h1 { font-size: 19px; font-weight: 900; letter-spacing: 1.2px; }
   .brand p { font-size: 9px; font-weight: 700; color: var(--cyan); letter-spacing: 1px; margin-top: 2px; }
-  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+  .hdr-actions { display: flex; align-items: center; gap: 7px; }
   .pill-btn {
     padding: 6px 11px; border-radius: 99px; font-size: 10px; font-weight: 800;
     background: var(--glass); border: 1px solid var(--glass-border); color: var(--text);
@@ -120,30 +117,28 @@
   }
   .search-input:focus { border-color: var(--cyan); }
 
-  .chips { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+  /* REAL ICON FILTER CHIPS */
+  .chips { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
   .chip {
-    padding: 7px 14px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 13px 6px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
     background: var(--glass); border: 1px solid var(--glass-border); color: var(--muted); white-space: nowrap;
   }
-  .chip.active { background: rgba(34,211,238,0.2); border-color: var(--cyan); color: #fff; }
+  .chip img, .chip svg { width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; }
+  .chip.active { background: rgba(34,211,238,0.2); border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(34,211,238,0.2); }
 
+  /* CHAT LIST */
   .chat-list { display: flex; flex-direction: column; gap: 10px; }
   .chat-row {
     background: var(--glass); backdrop-filter: blur(18px);
     border: 1px solid var(--glass-border); border-radius: 16px;
     padding: 13px; display: flex; align-items: center; gap: 12px;
   }
-  .avatar {
-    width: 44px; height: 44px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px; font-weight: 800; flex-shrink: 0;
-  }
-  .av-wa { background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5); color: var(--emerald); }
-  .av-ig { background: rgba(236,72,153,0.18); border: 1px solid rgba(236,72,153,0.5); color: var(--pink); }
-  .av-ot { background: rgba(34,211,238,0.18); border: 1px solid rgba(34,211,238,0.5); color: var(--cyan); }
+  .chat-icon-wrap { width: 44px; height: 44px; border-radius: 13px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); }
+  .chat-icon-wrap img, .chat-icon-wrap svg { width: 100%; height: 100%; object-fit: cover; }
   .chat-meta { flex: 1; min-width: 0; }
   .chat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
-  .chat-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-time { font-size: 10px; color: var(--muted); }
   .chat-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .count-badge {
@@ -152,6 +147,7 @@
     color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
   }
 
+  /* SESSION VIEW */
   .session-view { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: none; flex-direction: column; }
   .session-view.open { display: flex; }
   .session-header {
@@ -169,6 +165,7 @@
   .bubble-text { font-size: 13.5px; color: #F1F5F9; line-height: 1.45; word-break: break-word; }
   .bubble-time { font-size: 10px; color: var(--muted); margin-top: 5px; text-align: right; }
 
+  /* MEDIA & STATUS */
   .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .media-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; position: relative; }
   .media-thumb { width: 100%; height: 155px; object-fit: cover; display: block; background: #0B0F1A; }
@@ -180,8 +177,8 @@
   .input { width: 100%; background: #05070E; border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px; color: #fff; font-size: 13px; margin-bottom: 10px; outline: none; }
 
   .bottom-nav {
-    position: fixed; left: 12px; right: 12px; bottom: 12px; height: 64px;
-    background: rgba(12, 16, 29, 0.9); backdrop-filter: blur(22px);
+    position: fixed; left: 12px; right: 12px; bottom: 10px; height: 62px;
+    background: rgba(12, 16, 29, 0.92); backdrop-filter: blur(22px);
     border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
     display: flex; align-items: center; justify-content: space-around; z-index: 30;
   }
@@ -197,9 +194,7 @@
   <div class="orb orb-2"></div>
 
   <div id="splash">
-    <div class="splash-ring">
-      <img src="logo.png" class="splash-logo" alt="RecallX" />
-    </div>
+    <div class="splash-ring"><img src="logo.png" class="splash-logo" alt="RecallX" /></div>
     <div class="splash-title">RECALLX</div>
     <div class="splash-sub">VIEW DELETED &amp; UNSENT MESSAGES</div>
   </div>
@@ -221,7 +216,6 @@
 
     <div id="wizStep2" style="display:none">
       <p class="wiz-desc">Allow these 2 permissions once so RecallX can automatically recover deleted messages, photos &amp; statuses.</p>
-
       <div id="permNotifCard" class="perm-card">
         <div>
           <h3 style="font-size:14px">Notification Access</h3>
@@ -229,7 +223,6 @@
         </div>
         <button id="btnPermNotif" class="btn-sm" onclick="RecallBridge.openEngineSettings()">ALLOW</button>
       </div>
-
       <div id="permStorageCard" class="perm-card">
         <div>
           <h3 style="font-size:14px">Media &amp; Storage Access</h3>
@@ -237,7 +230,6 @@
         </div>
         <button id="btnPermStorage" class="btn-sm" onclick="RecallBridge.requestStorageAccess()">ALLOW</button>
       </div>
-
       <button class="btn-primary" style="margin-top:16px" onclick="finishWizard()">ENTER RECALLX VAULT</button>
     </div>
   </div>
@@ -247,7 +239,7 @@
       <img src="logo.png" class="hdr-logo" alt="RecallX" />
       <div>
         <h1>RECALLX</h1>
-        <p>AD-FREE STEALTH VAULT</p>
+        <p>STEALTH RECOVERY VAULT</p>
       </div>
     </div>
     <div class="hdr-actions">
@@ -258,22 +250,12 @@
 
   <div id="tabChats" class="tab-pane active">
     <input id="searchBox" class="search-input" type="text" placeholder="Search sender or deleted message..." oninput="renderChats()" />
-    <div class="chips">
-      <div id="chipALL" class="chip active" onclick="setFilter('ALL')">ALL</div>
-      <div id="chipWHATSAPP" class="chip" onclick="setFilter('WHATSAPP')">WhatsApp</div>
-      <div id="chipINSTAGRAM" class="chip" onclick="setFilter('INSTAGRAM')">Instagram</div>
-      <div id="chipTELEGRAM" class="chip" onclick="setFilter('TELEGRAM')">Telegram</div>
-    </div>
+    <div id="filterChips" class="chips"></div>
     <div id="chatList" class="chat-list"></div>
   </div>
 
-  <div id="tabMedia" class="tab-pane">
-    <div id="mediaGrid" class="media-grid"></div>
-  </div>
-
-  <div id="tabStatus" class="tab-pane">
-    <div id="statusGrid" class="media-grid"></div>
-  </div>
+  <div id="tabMedia" class="tab-pane"><div id="mediaGrid" class="media-grid"></div></div>
+  <div id="tabStatus" class="tab-pane"><div id="statusGrid" class="media-grid"></div></div>
 
   <div id="tabDirect" class="tab-pane">
     <div class="tool-card">
@@ -321,6 +303,21 @@
   let allMessages = [];
   let activeSession = null;
   let availableApps = [];
+  let iconMap = {};
+
+  const FALLBACK_SVGS = {
+    WHATSAPP: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#25D366"/><path fill="#fff" d="M24 10c-7.7 0-14 6.2-14 13.9 0 2.5.7 4.9 1.9 7L10 38l7.3-1.9c2 1.1 4.3 1.7 6.7 1.7 7.7 0 14-6.2 14-13.9S31.7 10 24 10zm7.6 19.3c-.3.9-1.9 1.8-2.7 1.9-.7.1-1.6.1-2.5-.2-.6-.2-1.4-.4-2.3-.9-4.1-1.8-6.8-5.9-7-6.2-.2-.3-1.7-2.2-1.7-4.2s1-3 1.4-3.4c.4-.4.8-.5 1.1-.5h.8c.3 0 .6-.1.9.7.3.8 1.2 2.8 1.3 3 .1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1.1 1.7 2.3 2.8 1.6 1.4 2.9 1.8 3.3 2 .4.2.7.2.9-.1.2-.3 1-1.2 1.3-1.6.3-.4.6-.3.9-.2.4.1 2.4 1.1 2.8 1.3.4.2.7.3.8.5.1.2.1 1-.2 1.9z"/></svg>',
+    INSTAGRAM: '<svg viewBox="0 0 48 48"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FD5"/><stop offset="50%" stop-color="#FF543E"/><stop offset="100%" stop-color="#C837AB"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#igG)"/><rect x="12" y="12" width="24" height="24" rx="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="5.5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="31" cy="17" r="1.8" fill="#fff"/></svg>',
+    TELEGRAM: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#229ED9"/><path fill="#fff" d="M35.5 14.2L11.8 23.3c-1.6.6-1.6 1.5-.3 1.9l6.1 1.9 14.1-8.9c.7-.4 1.3-.2.8.2l-11.4 10.3-.4 6.2c.6 0 .9-.3 1.2-.6l3-2.9 6.2 4.6c1.1.6 1.9.3 2.2-1l4-18.8c.4-1.6-.6-2.4-1.8-2z"/></svg>',
+    DISCORD: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#5865F2"/><path fill="#fff" d="M33.5 16.5a23 23 0 0 0-5.7-1.8l-.3.6a21 21 0 0 1 5.1 2.1c-2.2-1-4.8-1.6-8.6-1.6s-6.4.6-8.6 1.6a21 21 0 0 1 5.1-2.1l-.3-.6a23 23 0 0 0-5.7 1.8C10.9 21.8 10 27 10.4 32.1a23.5 23.5 0 0 0 7.1 3.6l1.5-2.4c-.8-.3-1.6-.7-2.4-1.1l.6-.4c4.5 2.1 9.5 2.1 14 0l.6.4c-.8.4-1.6.8-2.4 1.1l1.5 2.4a23.5 23.5 0 0 0 7.1-3.6c.5-5.9-.9-11-4.5-15.6zM19.2 28.8c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7 2.4 1.2 2.4 2.7-1.1 2.7-2.4 2.7zm9.6 0c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7 2.4 1.2 2.4 2.7-1.1 2.7-2.4 2.7z"/></svg>',
+    SNAPCHAT: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#FFFC00"/><path fill="#fff" stroke="#000" stroke-width="1.5" d="M24 12c-5 0-8.5 3.8-8.5 9.2 0 1.3.2 2.5.3 3.2-.5.2-1.1.3-1.7.3-.6 0-1.2.4-1.2 1 0 .8 1 1.2 2.3 1.6-.3 1.4-1.7 3.3-4.2 3.8-.5.1-.8.5-.7 1 .2.8 1.6 1.3 3.7 1.6.3 1 .7 1.7 1.3 1.7.7 0 1.4-.3 2.5-.3 1.3 0 2.5 1.3 6.2 1.3s4.9-1.3 6.2-1.3c1.1 0 1.8.3 2.5.3.6 0 1-.7 1.3-1.7 2.1-.3 3.5-.8 3.7-1.6.1-.5-.2-.9-.7-1-2.5-.5-3.9-2.4-4.2-3.8 1.3-.4 2.3-.8 2.3-1.6 0-.6-.6-1-1.2-1-.6 0-1.2-.1-1.7-.3.1-.7.3-1.9.3-3.2C32.5 15.8 29 12 24 12z"/></svg>',
+    OTHER: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#6366F1"/><path fill="#fff" d="M34 14H14c-1.1 0-2 .9-2 2v18l4-4h18c1.1 0 2-.9 2-2V16c0-1.1-.9-2-2-2z"/></svg>'
+  };
+
+  function getIconHtml(source, cls) {
+    if (iconMap[source]) return `<img class="${cls || ''}" src="${iconMap[source]}" />`;
+    return FALLBACK_SVGS[source] || FALLBACK_SVGS.OTHER;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -331,10 +328,48 @@
 
   setTimeout(() => {
     document.getElementById('splash').classList.add('hide');
-    if (!RecallBridge.isSetupComplete()) {
-      openWizard(1);
-    }
+    if (!RecallBridge.isSetupComplete()) openWizard(1);
   }, 1500);
+
+  function loadAvailableApps() {
+    availableApps = JSON.parse(RecallBridge.getAvailableAppsJson() || '[]');
+    availableApps.forEach(a => { if (a.icon && !iconMap[a.source]) iconMap[a.source] = a.icon; });
+
+    const el = document.getElementById('wizAppList');
+    if (el) {
+      el.innerHTML = availableApps.map((a, idx) => `
+        <div class="app-item ${a.selected ? 'selected' : ''}" onclick="toggleApp(${idx})">
+          <div class="app-left">
+            ${a.icon ? `<img class="real-icon" src="${a.icon}" />` : `<div class="real-icon">${FALLBACK_SVGS[a.source] || FALLBACK_SVGS.OTHER}</div>`}
+            <div>
+              <div style="font-size:14px;font-weight:700">${escapeHtml(a.name)}</div>
+              <div style="font-size:10px;color:var(--muted)">${a.installed ? 'Installed on device' : 'Not installed'}</div>
+            </div>
+          </div>
+          <div class="check-box">${a.selected ? '✓' : ''}</div>
+        </div>
+      `).join('');
+    }
+    renderFilterChips();
+  }
+
+  function renderFilterChips() {
+    const chipsEl = document.getElementById('filterChips');
+    const sources = [
+      { id: 'ALL', label: 'ALL' },
+      { id: 'WHATSAPP', label: 'WhatsApp' },
+      { id: 'INSTAGRAM', label: 'Instagram' },
+      { id: 'TELEGRAM', label: 'Telegram' },
+      { id: 'DISCORD', label: 'Discord' },
+      { id: 'SNAPCHAT', label: 'Snapchat' }
+    ];
+    chipsEl.innerHTML = sources.map(s => `
+      <div class="chip ${currentFilter === s.id ? 'active' : ''}" onclick="setFilter('${s.id}')">
+        ${s.id === 'ALL' ? '' : getIconHtml(s.id)}
+        <span>${s.label}</span>
+      </div>
+    `).join('');
+  }
 
   function openWizard(step) {
     loadAvailableApps();
@@ -348,25 +383,7 @@
       goStep2();
     }
   }
-
   function openAppSelector() { openWizard(1); }
-
-  function loadAvailableApps() {
-    availableApps = JSON.parse(RecallBridge.getAvailableAppsJson() || '[]');
-    const el = document.getElementById('wizAppList');
-    el.innerHTML = availableApps.map((a, idx) => `
-      <div class="app-item ${a.selected ? 'selected' : ''}" onclick="toggleApp(${idx})">
-        <div class="app-left">
-          <div class="app-tag">${a.tag}</div>
-          <div>
-            <div style="font-size:14px;font-weight:700">${escapeHtml(a.name)}</div>
-            <div style="font-size:10px;color:var(--muted)">${a.installed ? 'Installed on device' : 'Not installed'}</div>
-          </div>
-        </div>
-        <div class="check-box">${a.selected ? '✓' : ''}</div>
-      </div>
-    `).join('');
-  }
 
   function toggleApp(idx) {
     availableApps[idx].selected = !availableApps[idx].selected;
@@ -393,10 +410,7 @@
   }
 
   function finishWizard() {
-    if (!RecallBridge.isEngineActive()) {
-      RecallBridge.openEngineSettings();
-      return;
-    }
+    if (!RecallBridge.isEngineActive()) { RecallBridge.openEngineSettings(); return; }
     RecallBridge.markSetupComplete();
     document.getElementById('wizard').classList.remove('open');
     window.refreshAll();
@@ -413,10 +427,7 @@
 
   function setFilter(f) {
     currentFilter = f;
-    ['ALL','WHATSAPP','INSTAGRAM','TELEGRAM'].forEach(k => {
-      const el = document.getElementById('chip' + k);
-      if (el) el.classList.toggle('active', f === k);
-    });
+    renderFilterChips();
     renderChats();
   }
 
@@ -433,10 +444,7 @@
       const key = m.app + '||' + m.sender;
       if (!groups[key]) groups[key] = { app: m.app, sender: m.sender, messages: [], latestTs: m.ts, lastMsg: m.message };
       groups[key].messages.push(m);
-      if (m.ts > groups[key].latestTs) {
-        groups[key].latestTs = m.ts;
-        groups[key].lastMsg = m.message;
-      }
+      if (m.ts > groups[key].latestTs) { groups[key].latestTs = m.ts; groups[key].lastMsg = m.message; }
     });
 
     const list = Object.values(groups).sort((a, b) => b.latestTs - a.latestTs);
@@ -446,23 +454,19 @@
       return;
     }
 
-    el.innerHTML = list.map(g => {
-      const avClass = g.app === 'INSTAGRAM' ? 'av-ig' : g.app === 'WHATSAPP' ? 'av-wa' : 'av-ot';
-      const init = (g.sender || '?').trim().charAt(0).toUpperCase();
-      return `
-        <div class="chat-row" onclick='openSession(${JSON.stringify(g.app)}, ${JSON.stringify(g.sender)})'>
-          <div class="avatar ${avClass}">${escapeHtml(init)}</div>
-          <div class="chat-meta">
-            <div class="chat-top">
-              <span class="chat-name">${escapeHtml(g.sender)}</span>
-              <span class="chat-time">${fmtTime(g.latestTs)}</span>
-            </div>
-            <div class="chat-preview">${escapeHtml(g.lastMsg)}</div>
+    el.innerHTML = list.map(g => `
+      <div class="chat-row" onclick='openSession(${JSON.stringify(g.app)}, ${JSON.stringify(g.sender)})'>
+        <div class="chat-icon-wrap">${getIconHtml(g.app)}</div>
+        <div class="chat-meta">
+          <div class="chat-top">
+            <span class="chat-name">${escapeHtml(g.sender)}</span>
+            <span class="chat-time">${fmtTime(g.latestTs)}</span>
           </div>
-          <div class="count-badge">${g.messages.length}</div>
+          <div class="chat-preview">${escapeHtml(g.lastMsg)}</div>
         </div>
-      `;
-    }).join('');
+        <div class="count-badge">${g.messages.length}</div>
+      </div>
+    `).join('');
   }
 
   function openSession(app, sender) {
@@ -489,11 +493,7 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  function closeSession() {
-    activeSession = null;
-    document.getElementById('sessionView').classList.remove('open');
-  }
-
+  function closeSession() { activeSession = null; document.getElementById('sessionView').classList.remove('open'); }
   function deleteCurrentSession() {
     if (!activeSession) return;
     RecallBridge.deleteSession(activeSession.app, activeSession.sender);
@@ -520,10 +520,7 @@
     grid.innerHTML = items.map(it => `
       <div class="media-card">
         ${it.type === 'VIDEO' ? '<span class="vid-tag">VIDEO</span><video class="media-thumb" src="' + it.path + '" muted></video>' : '<img class="media-thumb" src="' + it.path + '" />'}
-        <div class="media-bar">
-          <span>${it.type}</span>
-          <button class="btn-save" onclick='RecallBridge.saveMedia(${JSON.stringify(it.rawPath)})'>SAVE</button>
-        </div>
+        <div class="media-bar"><span>${it.type}</span><button class="btn-save" onclick='RecallBridge.saveMedia(${JSON.stringify(it.rawPath)})'>SAVE</button></div>
       </div>
     `).join('');
   }
@@ -538,17 +535,12 @@
     grid.innerHTML = items.map(it => `
       <div class="media-card">
         ${it.type === 'VIDEO' ? '<span class="vid-tag">VIDEO</span><video class="media-thumb" src="' + it.path + '" muted></video>' : '<img class="media-thumb" src="' + it.path + '" />'}
-        <div class="media-bar">
-          <span>STATUS</span>
-          <button class="btn-save" onclick='RecallBridge.saveMedia(${JSON.stringify(it.rawPath)})'>SAVE</button>
-        </div>
+        <div class="media-bar"><span>STATUS</span><button class="btn-save" onclick='RecallBridge.saveMedia(${JSON.stringify(it.rawPath)})'>SAVE</button></div>
       </div>
     `).join('');
   }
 
-  function sendDirect() {
-    RecallBridge.openDirectChat(document.getElementById('inpPhone').value, document.getElementById('inpMsg').value);
-  }
+  function sendDirect() { RecallBridge.openDirectChat(document.getElementById('inpPhone').value, document.getElementById('inpMsg').value); }
 
   window.refreshAll = function() {
     try {
@@ -557,13 +549,13 @@
       pill.className = 'pill-btn ' + (active ? 'active' : 'inactive');
       pill.innerText = active ? '● ACTIVE' : '● INACTIVE';
       updateWizardPerms();
-
       allMessages = JSON.parse(RecallBridge.getMessages() || '[]');
       renderChats();
       if (activeSession) renderSessionMessages();
     } catch(e) {}
   };
 
+  loadAvailableApps();
   window.refreshAll();
   setInterval(window.refreshAll, 3000);
 </script>
