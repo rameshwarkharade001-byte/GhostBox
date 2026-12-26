@@ -1,149 +1,173 @@
 package com.rktech.ghostbox;
 
-import android.app.AlertDialog;
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.List;
 import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
+    private WebView webView;
     private MessageDatabase db;
-    private MessageAdapter adapter;
-    private String currentFilter = "ALL";
+    private MediaVaultManager mediaVault;
 
-    private TextView tvEngineBadge, tvEngineDesc, tvFeedTitle, tvEmptyState, tvStatTotal, tvCountWA, tvCountIG;
-    private Button btnEnableEngine;
-    private RecyclerView rvMessages;
-
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
 
         db = new MessageDatabase(this);
+        mediaVault = new MediaVaultManager(this);
 
-        tvEngineBadge = findViewById(R.id.tvEngineBadge);
-        tvEngineDesc = findViewById(R.id.tvEngineDesc);
-        tvFeedTitle = findViewById(R.id.tvFeedTitle);
-        tvEmptyState = findViewById(R.id.tvEmptyState);
-        tvStatTotal = findViewById(R.id.tvStatTotal);
-        tvCountWA = findViewById(R.id.tvCountWA);
-        tvCountIG = findViewById(R.id.tvCountIG);
-        btnEnableEngine = findViewById(R.id.btnEnableEngine);
-        rvMessages = findViewById(R.id.rvMessages);
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#05070E"));
 
-        rvMessages.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new MessageAdapter(db.getMessages(currentFilter));
-        rvMessages.setAdapter(adapter);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
 
-        btnEnableEngine.setOnClickListener(v -> {
-            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-        });
-
-        findViewById(R.id.btnFilterWA).setOnClickListener(v -> {
-            currentFilter = currentFilter.equals("WHATSAPP") ? "ALL" : "WHATSAPP";
-            refreshMessages();
-        });
-
-        findViewById(R.id.btnFilterIG).setOnClickListener(v -> {
-            currentFilter = currentFilter.equals("INSTAGRAM") ? "ALL" : "INSTAGRAM";
-            refreshMessages();
-        });
-
-        findViewById(R.id.btnDirectChat).setOnClickListener(v -> showDirectChatDialog());
-
-        findViewById(R.id.btnStatusSaver).setOnClickListener(v -> {
-            Toast.makeText(this, "Status Saver: Coming in v2.1 update!", Toast.LENGTH_SHORT).show();
-        });
-
-        findViewById(R.id.btnClearAll).setOnClickListener(v -> {
-            db.clearAll();
-            refreshMessages();
-            Toast.makeText(this, "Vault cleared", Toast.LENGTH_SHORT).show();
-        });
+        webView.addJavascriptInterface(new GhostBridge(), "GhostBridge");
+        webView.loadUrl("file:///android_asset/index.html");
+        setContentView(webView);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        updateEngineStatus();
-        refreshMessages();
-    }
-
-    private void updateEngineStatus() {
-        Set<String> enabled = NotificationManagerCompat.getEnabledListenerPackages(this);
-        boolean isActive = enabled.contains(getPackageName());
-
-        if (isActive) {
-            tvEngineBadge.setText("● ACTIVE");
-            tvEngineBadge.setTextColor(ContextCompat.getColor(this, R.color.status_emerald));
-            tvEngineBadge.setBackgroundResource(R.drawable.bg_badge_emerald);
-            tvEngineDesc.setText("Monitoring notifications silently offline. Deleted chats and unsent DMs are captured locally in real-time.");
-            btnEnableEngine.setText("ENGINE SETTINGS");
-        } else {
-            tvEngineBadge.setText("● INACTIVE");
-            tvEngineBadge.setTextColor(ContextCompat.getColor(this, R.color.alert_red));
-            tvEngineBadge.setBackgroundResource(R.drawable.bg_badge_red);
-            tvEngineDesc.setText("Enable notification access to silently capture WhatsApp deleted & Instagram unsent messages.");
-            btnEnableEngine.setText("ACTIVATE ENGINE");
+        if (webView != null) {
+            webView.post(() -> webView.evaluateJavascript("if(window.refreshAll) window.refreshAll();", null));
         }
     }
 
-    private void refreshMessages() {
-        tvFeedTitle.setText("CAPTURED STREAM (" + currentFilter + ")");
-        int total = db.getCount("ALL");
-        int wa = db.getCount("WHATSAPP");
-        int ig = db.getCount("INSTAGRAM");
-
-        tvStatTotal.setText("⚡ Vaulted: " + total);
-        tvCountWA.setText(wa + " Logs");
-        tvCountIG.setText(ig + " Unsent");
-
-        List<MessageItem> list = db.getMessages(currentFilter);
-        adapter.updateData(list);
-        if (list.isEmpty()) {
-            tvEmptyState.setVisibility(View.VISIBLE);
-            rvMessages.setVisibility(View.GONE);
+    @Override
+    public void onBackPressed() {
+        if (webView != null) {
+            webView.evaluateJavascript("if(window.handleBack && window.handleBack()) 'HANDLED'; else 'EXIT';", value -> {
+                if (value == null || !value.contains("HANDLED")) {
+                    super.onBackPressed();
+                }
+            });
         } else {
-            tvEmptyState.setVisibility(View.GONE);
-            rvMessages.setVisibility(View.VISIBLE);
+            super.onBackPressed();
         }
     }
 
-    private void showDirectChatDialog() {
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_direct_chat, null);
-        EditText etPhone = view.findViewById(R.id.etPhone);
-        EditText etMessage = view.findViewById(R.id.etMessage);
+    private void requestMediaPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.requestPermissions(this, new String[]{
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO
+            }, 101);
+        } else {
+            ActivityCompat.requestPermissions(this, new String[]{
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+            }, 101);
+        }
+    }
 
-        new AlertDialog.Builder(this)
-                .setView(view)
-                .setPositiveButton("OPEN CHAT", (d, w) -> {
-                    String phone = etPhone.getText().toString().replaceAll("[^0-9]", "");
-                    String msg = etMessage.getText().toString().trim();
-                    if (phone.length() < 10) {
-                        Toast.makeText(this, "Enter valid phone number", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    String url = "https://wa.me/" + phone + (msg.isEmpty() ? "" : "?text=" + Uri.encode(msg));
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                })
-                .setNegativeButton("CANCEL", null)
-                .show();
+    private boolean hasMediaPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED;
+        }
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    public class GhostBridge {
+        @JavascriptInterface
+        public boolean isEngineActive() {
+            Set<String> enabled = NotificationManagerCompat.getEnabledListenerPackages(MainActivity.this);
+            return enabled.contains(getPackageName());
+        }
+
+        @JavascriptInterface
+        public boolean hasStorageAccess() {
+            return hasMediaPermission();
+        }
+
+        @JavascriptInterface
+        public void requestStorageAccess() {
+            runOnUiThread(() -> requestMediaPermissions());
+        }
+
+        @JavascriptInterface
+        public void openEngineSettings() {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        }
+
+        @JavascriptInterface
+        public String getMessages() {
+            return db.getMessagesJson();
+        }
+
+        @JavascriptInterface
+        public String getVaultedMedia() {
+            return mediaVault.getVaultedMediaJson();
+        }
+
+        @JavascriptInterface
+        public String getStatuses() {
+            return mediaVault.getStatusesJson();
+        }
+
+        @JavascriptInterface
+        public void saveMedia(String rawPath) {
+            boolean ok = mediaVault.saveToGallery(rawPath);
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, ok ? "Saved to Gallery!" : "Could not save file", Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void deleteSession(String app, String sender) {
+            db.deleteChatSession(app, sender);
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Chat deleted", Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void clearVault() {
+            db.clearAll();
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Vault Cleared", Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void copyText(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("GhostBox", text));
+                Toast.makeText(MainActivity.this, "Message Copied", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @JavascriptInterface
+        public void openDirectChat(String phone, String msg) {
+            String clean = phone.replaceAll("[^0-9]", "");
+            if (clean.length() < 10) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Enter valid phone number", Toast.LENGTH_SHORT).show());
+                return;
+            }
+            String url = "https://wa.me/" + clean + (msg == null || msg.trim().isEmpty() ? "" : "?text=" + Uri.encode(msg.trim()));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        }
     }
 }

@@ -6,8 +6,8 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MessageDatabase extends SQLiteOpenHelper {
 
@@ -44,8 +44,7 @@ public class MessageDatabase extends SQLiteOpenHelper {
                 new String[]{sender, appSource}
         );
         if (c.moveToFirst()) {
-            String lastMsg = c.getString(0);
-            if (message.equals(lastMsg)) {
+            if (message.equals(c.getString(0))) {
                 c.close();
                 return;
             }
@@ -60,34 +59,28 @@ public class MessageDatabase extends SQLiteOpenHelper {
         db.insert(TABLE_MESSAGES, null, cv);
     }
 
-    public List<MessageItem> getMessages(String filterApp) {
-        List<MessageItem> list = new ArrayList<>();
+    public String getMessagesJson() {
+        JSONArray arr = new JSONArray();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor c;
-        if (filterApp == null || filterApp.equals("ALL")) {
-            c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " ORDER BY id DESC LIMIT 200", null);
-        } else {
-            c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " WHERE app_source=? ORDER BY id DESC LIMIT 200", new String[]{filterApp});
-        }
+        Cursor c = db.rawQuery("SELECT id, app_source, sender, message, timestamp FROM " + TABLE_MESSAGES + " ORDER BY id DESC LIMIT 500", null);
         while (c.moveToNext()) {
-            list.add(new MessageItem(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4)));
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("id", c.getLong(0));
+                obj.put("app", c.getString(1));
+                obj.put("sender", c.getString(2));
+                obj.put("message", c.getString(3));
+                obj.put("ts", c.getLong(4));
+                arr.put(obj);
+            } catch (Exception ignored) {}
         }
         c.close();
-        return list;
+        return arr.toString();
     }
 
-    public int getCount(String appSource) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor c;
-        if (appSource == null || appSource.equals("ALL")) {
-            c = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_MESSAGES, null);
-        } else {
-            c = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_MESSAGES + " WHERE app_source=?", new String[]{appSource});
-        }
-        int count = 0;
-        if (c.moveToFirst()) count = c.getInt(0);
-        c.close();
-        return count;
+    public void deleteChatSession(String appSource, String sender) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_MESSAGES, "app_source=? AND sender=?", new String[]{appSource, sender});
     }
 
     public void clearAll() {
