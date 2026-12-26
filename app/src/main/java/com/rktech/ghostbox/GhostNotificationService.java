@@ -35,13 +35,12 @@ public class GhostNotificationService extends NotificationListenerService {
         Bundle extras = notification.extras;
         CharSequence titleCs = extras.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence textCs = extras.getCharSequence(Notification.EXTRA_TEXT);
-
         if (titleCs == null || textCs == null) return;
 
         String sender = titleCs.toString().trim();
         String message = textCs.toString().trim();
-
         String lower = message.toLowerCase();
+
         if (lower.contains("checking for new messages") ||
             lower.contains("this message was deleted") ||
             lower.contains("new messages") ||
