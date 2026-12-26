@@ -304,13 +304,13 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void saveMedia(String rawPath) {
             boolean ok = mediaVault.saveToGallery(rawPath);
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, ok ? "Saved to Gallery!" : "Could not save file", Toast.LENGTH_SHORT).show());
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, ok ? "Saved to Gallery!" : "Could not save file", Toast.LENGTH_SHORT).show();
         }
 
         @JavascriptInterface
         public void deleteSession(String app, String sender) {
             db.deleteChatSession(app, sender);
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Chat deleted", Toast.LENGTH_SHORT).show());
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Chat deleted", Toast.LENGTH_SHORT).show();
         }
 
         @JavascriptInterface
@@ -326,7 +326,7 @@ public class MainActivity extends AppCompatActivity {
         public void openDirectChat(String phone, String msg) {
             String clean = phone.replaceAll("[^0-9]", "");
             if (clean.length() < 10) {
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Enter valid phone number", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Enter valid phone number", Toast.LENGTH_SHORT).show();
                 return;
             }
             String url = "https://wa.me/" + clean + (msg == null || msg.trim().isEmpty() ? "" : "?text=" + Uri.encode(msg.trim()));
