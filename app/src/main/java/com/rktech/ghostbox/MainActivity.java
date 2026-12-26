@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
         db = new MessageDatabase(this);
         mediaVault = new MediaVaultManager(this);
 
-        playStartupSound();
+        // startup sound disabled
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
